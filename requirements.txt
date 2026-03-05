@@ -1,0 +1,28 @@
+# Core
+kokoro-onnx>=0.4.0
+onnxruntime>=1.17.0
+soundfile>=0.12.1
+
+# Document parsing
+PyMuPDF>=1.23.0
+ebooklib>=0.18
+lxml>=4.9.0
+
+# Audio processing
+pydub>=0.25.1
+
+# Text processing
+pyyaml>=6.0
+
+# Web player
+flask>=3.0.0
+
+# Progress bar
+tqdm>=4.66.0
+
+# Testing
+pytest>=7.0.0
+
+# GPU acceleration (optional)
+# onnxruntime-gpu>=1.17.0
+# nvidia-cudnn-cu12>=9.0.0

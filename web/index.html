@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audiobook Player</title>
+    <meta name="description"
+        content="A beautiful web-based audiobook player with chapter navigation and playback controls.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- ─── Library View ─── -->
+    <div id="library-view" class="view active">
+        <header class="top-bar">
+            <div class="logo">
+                <span class="logo-icon">🎧</span>
+                <h1>Audiobook Player</h1>
+            </div>
+            <button class="upload-btn" id="upload-btn" title="Upload a book to generate audiobook">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Upload Book
+            </button>
+            <input type="file" id="file-input" accept=".epub,.pdf,.txt" style="display:none">
+        </header>
+        <div id="generation-bar" class="generation-bar" style="display:none">
+            <div class="generation-bar-inner">
+                <div class="generation-spinner"></div>
+                <span id="generation-bar-text">Generating...</span>
+                <button id="generation-bar-btn" class="generation-bar-show">Show Progress</button>
+            </div>
+        </div>
+        <main class="library-grid" id="library-grid">
+            <div class="loading-spinner" id="library-loading">
+                <div class="spinner"></div>
+                <p>Loading library...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ─── Player View ─── -->
+    <div id="player-view" class="view">
+        <header class="top-bar">
+            <button class="back-btn" id="back-btn" title="Back to Library">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Library
+            </button>
+            <h1 class="book-title" id="book-title"></h1>
+        </header>
+
+        <div class="player-layout">
+            <!-- Sidebar: Chapter List -->
+            <aside class="chapter-sidebar" id="chapter-sidebar">
+                <div class="sidebar-header">
+                    <h2>Chapters</h2>
+                    <span class="chapter-count" id="chapter-count"></span>
+                </div>
+                <ul class="chapter-list" id="chapter-list"></ul>
+            </aside>
+
+            <!-- Main Player -->
+            <main class="player-main">
+                <div class="now-playing-card">
+                    <div class="chapter-info">
+                        <span class="chapter-label" id="chapter-label">Chapter 1</span>
+                        <h2 class="chapter-title" id="chapter-title">Loading...</h2>
+                    </div>
+
+                    <!-- Waveform / Progress -->
+                    <div class="progress-container" id="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-buffered" id="progress-buffered"></div>
+                            <div class="progress-played" id="progress-played"></div>
+                            <div class="progress-handle" id="progress-handle"></div>
+                        </div>
+                        <div class="time-display">
+                            <span id="time-current">0:00</span>
+                            <span id="time-remaining">-0:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="controls">
+                        <button class="ctrl-btn" id="btn-prev" title="Previous Chapter">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                            </svg>
+                        </button>
+                        <button class="ctrl-btn" id="btn-rewind" title="Rewind 15s">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+                                <text x="9.5" y="16" font-size="7" font-weight="bold" fill="currentColor">15</text>
+                            </svg>
+                        </button>
+                        <button class="ctrl-btn play-btn" id="btn-play" title="Play / Pause">
+                            <svg class="icon-play" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z" />
+                            </svg>
+                            <svg class="icon-pause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"
+                                style="display:none">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                            </svg>
+                        </button>
+                        <button class="ctrl-btn" id="btn-forward" title="Forward 15s">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z" />
+                                <text x="9.5" y="16" font-size="7" font-weight="bold" fill="currentColor">15</text>
+                            </svg>
+                        </button>
+                        <button class="ctrl-btn" id="btn-next" title="Next Chapter">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Secondary Controls -->
+                    <div class="secondary-controls">
+                        <div class="speed-control">
+                            <label for="speed-select">Speed</label>
+                            <select id="speed-select">
+                                <option value="0.5">0.5×</option>
+                                <option value="0.75">0.75×</option>
+                                <option value="0.85">0.85×</option>
+                                <option value="1" selected>1.0×</option>
+                                <option value="1.25">1.25×</option>
+                                <option value="1.5">1.5×</option>
+                                <option value="2">2.0×</option>
+                            </select>
+                        </div>
+                        <div class="volume-control">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="volume-icon">
+                                <path
+                                    d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+                            </svg>
+                            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyboard Shortcuts Info -->
+                <div class="shortcuts-info">
+                    <span><kbd>Space</kbd> Play/Pause</span>
+                    <span><kbd>←</kbd><kbd>→</kbd> ±15s</span>
+                    <span><kbd>↑</kbd><kbd>↓</kbd> Volume</span>
+                    <span><kbd>N</kbd> Next</span>
+                    <span><kbd>P</kbd> Previous</span>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Hidden audio element -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <!-- Upload Progress Modal -->
+    <div id="upload-modal" class="modal-overlay" style="display:none">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title">📚 Generating Audiobook</h2>
+            </div>
+            <div class="modal-body">
+                <div class="modal-book-name" id="modal-book-name"></div>
+                <div class="modal-progress-bar">
+                    <div class="modal-progress-fill" id="modal-progress-fill"></div>
+                </div>
+                <div class="modal-status" id="modal-status">Starting...</div>
+                <div class="modal-log" id="modal-log"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-bg-btn" id="modal-bg-btn" title="Keep generating while you browse">Run in
+                    Background</button>
+                <button class="modal-close-btn" id="modal-close-btn" style="display:none">View Library</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/player.js"></script>
+</body>
+
+</html>

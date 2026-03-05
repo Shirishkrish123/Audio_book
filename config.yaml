@@ -1,0 +1,25 @@
+# Audiobook AI Agent — Default Configuration
+
+# TTS Engine
+voice: af_heart
+speed: 0.85
+lang: en-us
+model_path: kokoro-v1.0.onnx
+voices_path: voices-v1.0.bin
+
+# Chunking
+max_chunk_chars: 400
+silence_between_chunks_sec: 0.4
+
+# Audio Output
+sample_rate: 24000
+output_format: mp3        # mp3 or wav
+mp3_bitrate: 192
+
+# Chapter Detection
+chapter_mode: auto          # auto, regex, fallback, none
+fallback_chapter_chars: 5000
+
+# Output
+output_dir: ./audiobooks
+logs_dir: ./logs

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Models (large ONNX files)
+*.onnx
+*.bin
+
+# Generated output
+audiobooks/
+test_output/
+logs/
+uploads/
+
+# Sample/test books
+sample_book.txt
+Slaughterhouse_Five.epub
